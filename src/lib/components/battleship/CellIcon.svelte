@@ -2,7 +2,7 @@
 	let { state } = $props();
 </script>
 
-<svg viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true" focusable="false">
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 	{#if state === 'ship'}
 		<rect x="3" y="8" width="18" height="8" rx="3" fill="currentColor" />
 	{:else if state === 'miss'}
@@ -20,5 +20,7 @@
 <style>
 	svg {
 		display: block;
+		width: 100%;
+		height: auto;
 	}
 </style>

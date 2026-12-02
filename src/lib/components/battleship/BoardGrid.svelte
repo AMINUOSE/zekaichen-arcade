@@ -53,6 +53,7 @@
 				{#each row as cell, x (x)}
 					{@const state = cellState(cell, own, sunk)}
 					<td>
+						<div class="box">
 						{#if fireable}
 							<button
 								type="button"
@@ -74,6 +75,7 @@
 								<CellIcon {state} />
 							</span>
 						{/if}
+						</div>
 					</td>
 				{/each}
 			</tr>
@@ -114,15 +116,31 @@
 		padding: 0;
 	}
 
-	.square {
-		display: block;
+	/* A square made from padding, because aspect-ratio inside table cells is unreliable in Safari */
+	.box {
+		position: relative;
 		width: 100%;
-		aspect-ratio: 1;
+		padding-bottom: 100%;
+	}
+
+	.square {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		box-sizing: border-box;
+		width: 100%;
+		height: 100%;
+		margin: 0;
 		padding: 12%;
 		border: 1px solid var(--bs-water-line);
 		border-radius: 3px;
 		background-color: var(--bs-water);
 		color: var(--color-ink);
+		-webkit-appearance: none;
+		appearance: none;
+		font: inherit;
 	}
 
 	button.square {
