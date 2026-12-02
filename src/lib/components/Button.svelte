@@ -1,11 +1,11 @@
 <script>
-	let { href, onclick, children } = $props();
+	let { href, onclick, type = 'button', disabled = false, children } = $props();
 </script>
 
 {#if href}
 	<a class="button" {href}>{@render children()}</a>
 {:else}
-	<button class="button" type="button" {onclick}>{@render children()}</button>
+	<button class="button" {type} {disabled} {onclick}>{@render children()}</button>
 {/if}
 
 <style>
@@ -30,9 +30,14 @@
 			transform var(--transition);
 	}
 
-	.button:hover {
+	.button:hover:not(:disabled) {
 		background-color: var(--color-ink);
 		color: var(--color-on-accent);
 		transform: translateY(-2px);
+	}
+
+	.button:disabled {
+		opacity: 0.6;
+		cursor: wait;
 	}
 </style>

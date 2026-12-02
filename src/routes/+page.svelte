@@ -21,9 +21,9 @@
 		},
 		{
 			number: '03',
-			title: 'Coming soon',
-			description: 'The next project will land here.',
-			soon: true
+			title: 'Battleship',
+			description: 'Log in, start a game or join one, and sink the other fleet before yours goes down.',
+			href: '/games/battleship'
 		}
 	];
 

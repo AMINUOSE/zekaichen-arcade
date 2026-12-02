@@ -3,8 +3,9 @@
 	import '#lib/styles/global.css';
 	import Nav from '#lib/components/Nav.svelte';
 	import Footer from '#lib/components/Footer.svelte';
+	import { navigating } from '$app/state';
 
-	let { children } = $props();
+	let { data, children } = $props();
 </script>
 
 <svelte:head>
@@ -13,8 +14,12 @@
 
 <header>
 	<a class="skip-link" href="#main">Skip to main content</a>
-	<Nav />
+	<Nav user={data.user} />
 </header>
+
+{#if navigating.to}
+	<div class="loading" role="status">Loading…</div>
+{/if}
 
 <main id="main">
 	{@render children()}
@@ -48,6 +53,19 @@
 		transform: translateY(0);
 		outline-color: var(--color-ink);
 		outline-offset: -4px;
+	}
+
+	.loading {
+		position: fixed;
+		inset: auto 0 var(--space-3) 0;
+		z-index: 20;
+		width: max-content;
+		margin: 0 auto;
+		padding: var(--space-2) var(--space-4);
+		background-color: var(--color-ink);
+		border-radius: var(--radius-pill);
+		color: var(--color-paper);
+		font-weight: 700;
 	}
 
 	main {

@@ -18,6 +18,10 @@
 	--color-correct: #c4f0cf;
 	--color-wrong: #ffd1d1;
 
+	/* Errors and warnings */
+	--color-danger: #a1181c;
+	--color-danger-bg: #fdeaea;
+
 	/* Semantic colors */
 	--color-bg: var(--color-page);
 	--color-surface: var(--color-paper);
@@ -51,6 +55,13 @@
 	--reading-width: 65ch;
 	--tap-target: 44px;
 	--transition: 150ms ease-in-out;
+
+	/* Battleship: a square's look also changes shape, so it never relies on color alone */
+	--bs-water: #e3edf7;
+	--bs-water-line: #7f9bb8;
+	--bs-ship: #7d90a8;
+	--bs-hit: #ffd2a6;
+	--bs-sunk: #3b196b;
 
 	/*
 	 * 2048 tiles: one purple hue (265) that gets darker as the value grows.
