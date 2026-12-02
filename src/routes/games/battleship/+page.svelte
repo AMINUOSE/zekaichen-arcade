@@ -1,8 +1,10 @@
 <script>
+	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import Button from '#lib/components/Button.svelte';
 	import GameRow from '#lib/components/battleship/GameRow.svelte';
+	import { startPolling, POLL_INTERVAL_MS } from '#lib/poll.js';
 
 	let { data, form } = $props();
 
@@ -10,10 +12,14 @@
 	let retrying = $state(false);
 
 	async function retry() {
+		if (retrying) return;
 		retrying = true;
 		await invalidateAll();
 		retrying = false;
 	}
+
+	// Keep the list fresh so new games and your opponent's moves show up on their own
+	onMount(() => startPolling(() => !creating, retry));
 </script>
 
 <svelte:head>
@@ -38,6 +44,8 @@
 		<Button onclick={retry} disabled={retrying}>{retrying ? 'Trying again…' : 'Try again'}</Button>
 	</section>
 {:else}
+	<p class="poll">This list checks for changes every {POLL_INTERVAL_MS / 1000} seconds.</p>
+
 	<form
 		method="POST"
 		action="?/create"
@@ -91,6 +99,11 @@
 
 	.create {
 		margin-bottom: var(--space-5);
+	}
+
+	.poll {
+		color: var(--color-text-muted);
+		font-size: var(--text-sm);
 	}
 
 	.empty {

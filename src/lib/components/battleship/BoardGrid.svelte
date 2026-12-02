@@ -1,5 +1,7 @@
 <script>
 	import { tick } from 'svelte';
+	import { scale } from 'svelte/transition';
+	import { motion } from '#lib/motion.js';
 	import { isValidShot } from '@aminuose/arcade-core';
 	import CellIcon from '#lib/components/battleship/CellIcon.svelte';
 	import { ROW_LABELS, cellName, cellState, sunkShips, STATE_LABELS } from '#lib/battleship.js';
@@ -10,6 +12,13 @@
 	let table;
 
 	const sunk = $derived(sunkShips(board, own));
+
+	/** A miss ripples out to size, a hit or a sinking pops in. */
+	function iconTransition(state) {
+		if (state === 'miss') return { start: 1.9, opacity: 0, duration: motion(380) };
+		if (state === 'hit' || state === 'sunk') return { start: 0.2, opacity: 0, duration: motion(320) };
+		return { duration: 0 };
+	}
 
 	function canFire(x, y) {
 		return fireable && !busy && isValidShot(board, x, y);
@@ -68,11 +77,15 @@
 								onkeydown={(event) => onkeydown(event, x, y)}
 								onclick={() => canFire(x, y) && onfire(x, y)}
 							>
-								<CellIcon {state} />
+								{#key state}
+									<span class="icon" in:scale|global={iconTransition(state)}><CellIcon {state} /></span>
+								{/key}
 							</button>
 						{:else}
 							<span class="square {state}" role="img" aria-label="{cellName(x, y)}, {STATE_LABELS[state]}">
-								<CellIcon {state} />
+								{#key state}
+									<span class="icon" in:scale|global={iconTransition(state)}><CellIcon {state} /></span>
+								{/key}
 							</span>
 						{/if}
 						</div>
@@ -163,18 +176,48 @@
 		outline-offset: 1px;
 	}
 
+	.icon {
+		display: block;
+		width: 100%;
+	}
+
 	.ship {
 		background-color: var(--bs-ship);
 	}
 
 	.hit {
 		background-color: var(--bs-hit);
+		animation: flash-hit 700ms ease-out;
+	}
+
+	.miss {
+		animation: flash-miss 600ms ease-out;
 	}
 
 	.sunk {
 		background-color: var(--bs-sunk);
 		color: var(--color-paper);
 		border-color: var(--bs-sunk);
+		animation: flash-sunk 800ms ease-out;
+	}
+
+	/* Each flash settles into the colour the square keeps afterwards */
+	@keyframes flash-hit {
+		from {
+			background-color: #ff8a4c;
+		}
+	}
+
+	@keyframes flash-miss {
+		from {
+			background-color: #9cc3ea;
+		}
+	}
+
+	@keyframes flash-sunk {
+		from {
+			background-color: var(--color-paper);
+		}
 	}
 
 	@media (max-width: 600px) {

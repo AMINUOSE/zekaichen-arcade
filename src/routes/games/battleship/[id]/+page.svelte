@@ -1,5 +1,5 @@
 <script>
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { isGameComplete } from '@aminuose/arcade-core';
@@ -7,6 +7,7 @@
 	import BoardGrid from '#lib/components/battleship/BoardGrid.svelte';
 	import Legend from '#lib/components/battleship/Legend.svelte';
 	import { describeShot, sunkShips } from '#lib/battleship.js';
+	import { startPolling, POLL_INTERVAL_MS } from '#lib/poll.js';
 
 	let { data, form } = $props();
 
@@ -50,10 +51,16 @@
 	}
 
 	async function refresh() {
+		if (refreshing) return;
 		refreshing = true;
 		await invalidateAll();
 		refreshing = false;
 	}
+
+	// While you wait for the other player, check the server again without reloading the page
+	const waiting = $derived(game.status !== 'finished' && !canFire);
+
+	onMount(() => startPolling(() => waiting && !firing, refresh));
 
 	const lastShot = $derived(form?.shot ? describeShot(form.shot) : '');
 </script>
@@ -78,7 +85,7 @@
 	<h2 id="status-title">
 		{game.status === 'waiting' ? 'Waiting' : game.status === 'finished' ? 'Game over' : 'In progress'}
 	</h2>
-	<p class="summary">{summary}</p>
+	<p class="summary" role="status">{summary}</p>
 
 	<div class="actions">
 		{#if canJoin}
@@ -101,6 +108,10 @@
 			<Button onclick={refresh} disabled={refreshing}>{refreshing ? 'Checking…' : 'Refresh the board'}</Button>
 		{/if}
 	</div>
+
+	{#if waiting}
+		<p class="poll">This page checks for new moves every {POLL_INTERVAL_MS / 1000} seconds.</p>
+	{/if}
 </section>
 
 <div class="messages" role="status" aria-live="polite">
@@ -217,6 +228,12 @@
 
 	.actions form {
 		margin: 0;
+	}
+
+	.poll {
+		margin: var(--space-3) 0 0;
+		color: var(--color-text-muted);
+		font-size: var(--text-sm);
 	}
 
 	.messages {
