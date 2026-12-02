@@ -56,7 +56,11 @@
 	--tap-target: 44px;
 	--transition: 150ms ease-in-out;
 
-	/* Battleship: a square's look also changes shape, so it never relies on color alone */
+	/*
+	 * Battleship: each state also has its own shape (a bar for a ship, a ring for a miss,
+	 * a cross for a hit, a solid square with a cross cut out for a sunk ship),
+	 * so a square is never told apart by color alone
+	 */
 	--bs-water: #e3edf7;
 	--bs-water-line: #7f9bb8;
 	--bs-ship: #7d90a8;
